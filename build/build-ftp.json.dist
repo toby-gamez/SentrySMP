@@ -9,3 +9,14 @@
   "publishProfilePath": "./Properties/PublishProfiles/FolderProfile.pubxml",
   "projectPath": "your-project.csproj"
 }
+
+// Lavarel:
+
+{
+  "FtpHost": "ftp.example.com",
+  "FtpUsername": "uzivatel",
+  "FtpPassword": "heslo",
+  "FtpRemoteDirectory": "/www",
+  "SourceDirectory": "../",
+  "StagingDirectory": "/tmp/sentrysmp-staging"
+}
