@@ -24,6 +24,16 @@
         <a target="_blank" href="https://github.com/toby-gamez/sentrysmp">Github</a>
     </p>
 
+    <h2>4.1.1</h2>
+
+    <ul>
+        <li>fixed vouchers in admin panel</li>
+        <li>fixed light mode on various pages</li>
+        <li>updated Privacy Policy and Terms of Use to reflect new webhook</li>
+        <li>added debug pay button</li>
+        <li>added Discord webhook for sending product info to a Discord channel</li>
+    </ul>
+
     <h2>4.1</h2>
 
     <ul>
