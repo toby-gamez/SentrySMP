@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\PaymentTransaction;
 use App\Models\Product;
 use App\Services\CommandQueueService;
+use App\Services\DiscordService;
 use App\Services\PayPalService;
 use App\Services\StripeService;
 use App\Services\VoucherService;
@@ -22,6 +23,7 @@ class PaymentController extends Controller
         private readonly StripeService       $stripe,
         private readonly CommandQueueService $commandQueue,
         private readonly VoucherService      $voucher,
+        private readonly DiscordService      $discord,
     ) {}
 
     // ─── PayPal ─────────────────────────────────────────────────────────────
@@ -114,6 +116,7 @@ class PaymentController extends Controller
         $voucherCode = $orderData['voucher_code'];
 
         $capture = null;
+        $notifyTx = null;
 
         try {
             // G2: verify the capture actually completed before doing anything
@@ -126,7 +129,8 @@ class PaymentController extends Controller
             }
 
             // G6: wrap the full write sequence in a transaction
-            DB::transaction(function () use ($token, $capture, $username, $itemsJson, $voucherCode) {
+            DB::transaction(function () use ($token, $capture, $username, $itemsJson, $voucherCode, &$notifyTx) {
+                $wasPaid = PaymentTransaction::paid()->where('provider_transaction_id', $token)->exists();
                 // Promote the PENDING row created in paypalCreateOrder (or create it for older orders)
                 $tx = PaymentTransaction::updateOrCreate(
                     ['provider_transaction_id' => $token],
@@ -149,7 +153,14 @@ class PaymentController extends Controller
                 if ($voucherCode) {
                     $this->voucher->recordUsage($voucherCode, $username);
                 }
+
+                // Only announce transactions that were not already paid (new purchases only)
+                $notifyTx = $wasPaid ? null : $tx;
             });
+
+            if ($notifyTx) {
+                $this->discord->sendPurchaseNotification($notifyTx);
+            }
 
             Log::info("PayPal purchase complete: {$username} €{$capture['amount']} (order {$token})");
 
@@ -279,7 +290,8 @@ class PaymentController extends Controller
         $itemsJson   = $sessionData['items_json'];
         $voucherCode = $sessionData['voucher_code'];
 
-        $session = null;
+        $session  = null;
+        $notifyTx = null;
 
         try {
             $session = $this->stripe->retrieveSession($sessionId);
@@ -293,7 +305,8 @@ class PaymentController extends Controller
             }
 
             // G6: wrap the full write sequence in a transaction
-            DB::transaction(function () use ($sessionId, $session, $username, $itemsJson, $voucherCode) {
+            DB::transaction(function () use ($sessionId, $session, $username, $itemsJson, $voucherCode, &$notifyTx) {
+                $wasPaid = PaymentTransaction::paid()->where('provider_transaction_id', $sessionId)->exists();
                 // Promote the PENDING row created in stripeCreateSession (or create it for older sessions)
                 $tx = PaymentTransaction::updateOrCreate(
                     ['provider_transaction_id' => $sessionId],
@@ -316,7 +329,14 @@ class PaymentController extends Controller
                 if ($voucherCode) {
                     $this->voucher->recordUsage($voucherCode, $username);
                 }
+
+                // Only announce transactions that were not already paid (new purchases only)
+                $notifyTx = $wasPaid ? null : $tx;
             });
+
+            if ($notifyTx) {
+                $this->discord->sendPurchaseNotification($notifyTx);
+            }
 
             Log::info("Stripe purchase complete: {$username} €{$session['amount']} (session {$sessionId})");
 
@@ -332,6 +352,59 @@ class PaymentController extends Controller
             }
 
             return redirect('/checkout?status=error');
+        }
+    }
+
+    // ─── Debug (APP_DEBUG only) ─────────────────────────────────────────────
+
+    /**
+     * Completes an order without any payment provider. Only available when APP_DEBUG=true.
+     */
+    public function debugComplete(Request $request): JsonResponse
+    {
+        abort_unless(config('app.debug'), 404);
+
+        $request->validate([
+            'items_json'   => 'required|string',
+            'username'     => 'required|string|max:100',
+            'voucher_code' => 'nullable|string',
+        ]);
+
+        try {
+            $cartItems   = $this->parseCartItems($request->items_json);
+            $voucherCode = trim($request->voucher_code ?? '');
+            $amount      = $this->computeServerAmount($cartItems, $voucherCode ?: null);
+
+            if (empty($cartItems)) {
+                return response()->json(['error' => 'Cart is empty.'], 422);
+            }
+
+            $txId = 'DEBUG-' . strtoupper(bin2hex(random_bytes(6)));
+
+            DB::transaction(function () use ($txId, $amount, $request, $cartItems, $voucherCode) {
+                $tx = PaymentTransaction::create([
+                    'provider'                => 'Debug',
+                    'provider_transaction_id' => $txId,
+                    'amount'                  => $amount,
+                    'currency'                => 'EUR',
+                    'minecraft_username'      => $request->username,
+                    'items_json'              => $request->items_json,
+                    'status'                  => 'captured',
+                    'raw_response'            => 'Debug completion without payment.',
+                    'created_at'              => now(),
+                ]);
+
+                $this->commandQueue->dispatchForTransaction($tx, $cartItems);
+
+                if ($voucherCode) {
+                    $this->voucher->recordUsage($voucherCode, $request->username);
+                }
+            });
+
+            return response()->json(['url' => url('/checkout?status=success&orderId=' . $txId)]);
+        } catch (\Throwable $e) {
+            Log::error('Debug complete error: ' . $e->getMessage());
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 

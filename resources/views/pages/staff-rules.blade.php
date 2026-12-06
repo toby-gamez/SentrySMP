@@ -8,7 +8,7 @@
 <div class="info">
     <p>All staff members are expected to uphold these standards at all times.</p>
 
-    <ol style="color:#ccc;line-height:1.9;padding-left:20px;">
+    <ol style="line-height:1.9;padding-left:20px;">
         <li>Treat all players with respect, regardless of rank or status.</li>
         <li>Do not abuse admin commands or permissions for personal gain.</li>
         <li>Keep all confidential server information private.</li>

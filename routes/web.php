@@ -40,6 +40,7 @@ Route::prefix('payment')->group(function () {
     Route::get('paypal/return', [PaymentController::class, 'paypalReturn'])->name('payment.paypal.return');
     Route::post('stripe/create-session', [PaymentController::class, 'stripeCreateSession'])->name('payment.stripe.create');
     Route::get('stripe/return', [PaymentController::class, 'stripeReturn'])->name('payment.stripe.return');
+    Route::post('debug/complete', [PaymentController::class, 'debugComplete'])->name('payment.debug.complete');
     Route::post('voucher/validate', [PaymentController::class, 'validateVoucher'])->name('payment.voucher.validate');
 });
 

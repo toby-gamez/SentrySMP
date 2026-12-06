@@ -29,7 +29,7 @@ class VoucherController extends Controller
     {
         $data = $request->validate([
             'code'             => 'required|string|max:50|unique:vouchers,code',
-            'description'      => 'nullable|string|max:500',
+            'description'      => 'required|string|max:500',
             'start_date'       => 'required|date',
             'expiration_date'  => 'required|date|after:start_date',
             'max_uses'         => 'nullable|integer|min:1',
@@ -60,7 +60,7 @@ class VoucherController extends Controller
     {
         $data = $request->validate([
             'code'             => ['required', 'string', 'max:50', Rule::unique('vouchers', 'code')->ignore($voucher->id)],
-            'description'      => 'nullable|string|max:500',
+            'description'      => 'required|string|max:500',
             'start_date'       => 'required|date',
             'expiration_date'  => 'required|date|after:start_date',
             'max_uses'         => 'nullable|integer|min:1',

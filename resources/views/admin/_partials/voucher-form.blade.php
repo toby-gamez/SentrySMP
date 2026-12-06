@@ -23,8 +23,8 @@ $currentItemId = old('scope_item_id', $item?->scope_item_id ?? '');
     </div>
 
     <div class="form-group" style="grid-column:1/-1;">
-        <label>Description</label>
-        <input type="text" name="description" value="{{ old('description', $item?->description) }}" maxlength="500">
+        <label>Description <span style="color:#ff6b7a;">*</span></label>
+        <input type="text" name="description" value="{{ old('description', $item?->description) }}" maxlength="500" required>
     </div>
 
     <div class="form-group">

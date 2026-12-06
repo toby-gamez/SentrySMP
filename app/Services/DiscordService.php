@@ -5,6 +5,8 @@ namespace App\Services;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use App\Models\PaymentTransaction;
+use App\Models\Product;
 
 class DiscordService
 {
@@ -17,6 +19,66 @@ class DiscordService
         $this->botToken  = config('services.discord.bot_token', '');
         $this->channelId = config('services.discord.channel_id', '');
         $this->guildId   = config('services.discord.guild_id', '1159130895190605854');
+    }
+
+    /**
+     * Post a "new store purchase" embed to the purchase webhook.
+     * Never throws: a Discord outage must not affect order processing.
+     */
+    public function sendPurchaseNotification(PaymentTransaction $tx): void
+    {
+        $url = config('services.discord.purchase_webhook_url', '');
+        if (empty($url)) return;
+
+        try {
+            $items = json_decode((string) $tx->items_json, true);
+            $items = is_array($items) ? $items : [];
+
+            $ids      = collect($items)->pluck('id')->filter()->map(fn($i) => (int) $i)->unique()->all();
+            $products = Product::whereIn('id', $ids)->get()->keyBy('id');
+
+            $lines = [];
+            foreach ($items as $item) {
+                $product = $products[(int) ($item['id'] ?? 0)] ?? null;
+                if (!$product) continue;
+                $qty     = max(1, (int) ($item['quantity'] ?? 1));
+                $lines[] = "+ * {$qty}x {$product->name}";
+            }
+            if (empty($lines)) $lines[] = '+ * (unknown package)';
+
+            $symbols  = ['EUR' => '€', 'USD' => '$', 'GBP' => '£'];
+            $currency = strtoupper((string) $tx->currency);
+            $amount   = number_format((float) $tx->amount, 2, '.', '');
+            $price    = isset($symbols[$currency]) ? $symbols[$currency] . $amount : "{$amount} {$currency}";
+
+            $player = str_replace(['`', "\r", "\n"], '', trim((string) $tx->minecraft_username));
+            $logo   = rtrim(config('app.url'), '/') . '/images/logo.png';
+
+            $response = Http::timeout(5)->post($url, [
+                'username'   => 'SentrySMP Web',
+                'avatar_url' => $logo,
+                'embeds'     => [[
+                    'author'      => ['name' => 'Visit our Store now!', 'url' => config('app.url'), 'icon_url' => $logo],
+                    'title'       => 'Thank You for your support!',
+                    'description' => "```{$player} has spent {$price} in our store!```",
+                    'color'       => 0xE02B2B,
+                    'thumbnail'   => ['url' => $logo],
+                    'fields'      => [[
+                        'name'   => 'Packages',
+                        'value'  => '```diff' . "\n" . implode("\n", $lines) . "\n" . '```',
+                        'inline' => false,
+                    ]],
+                    'timestamp'   => now()->toIso8601String(),
+                ]],
+                'allowed_mentions' => ['parse' => []],
+            ]);
+
+            if (!$response->successful()) {
+                Log::warning('Discord purchase webhook failed', ['status' => $response->status()]);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Discord purchase webhook error', ['error' => $e->getMessage()]);
+        }
     }
 
     public function getMemberCount(): ?int

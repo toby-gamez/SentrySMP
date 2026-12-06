@@ -34,16 +34,17 @@
         <p style="color:#666;">No vouchers yet.</p>
     @else
     <table class="admin-table">
-        <thead><tr><th>Code</th><th>Discount</th><th>Scope</th><th>Uses</th><th>Expires</th><th>Active</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Code</th><th>Description</th><th>Discount</th><th>Scope</th><th>Uses</th><th>Expires</th><th>Active</th><th>Actions</th></tr></thead>
         <tbody>
             @foreach($items as $item)
             <tr class="admin-table-row-link" data-href="{{ route('admin.vouchers.edit', $item) }}">
-                <td style="font-family:monospace;font-weight:700;color:white;">{{ $item->Code }}</td>
-                <td>{{ $item->DiscountPercent }}%</td>
-                <td>{{ $item->Scope === 'Item' ? 'Product' : $item->Scope }}{{ $item->ScopeCategory ? ' · ' . $item->ScopeCategory : '' }}{{ $item->ScopeItemId ? ' #' . $item->ScopeItemId : '' }}</td>
-                <td>{{ $item->CurrentUses }}{{ $item->MaxUses ? ' / ' . $item->MaxUses : ' / ∞' }}</td>
-                <td style="color:#888;font-size:12px;">{{ $item->ExpirationDate?->format('Y-m-d') ?? '—' }}</td>
-                <td>{!! $item->IsActive
+                <td style="font-family:monospace;font-weight:700;color:white;">{{ $item->code }}</td>
+                <td style="color:#aaa;font-size:12px;max-width:260px;">{{ $item->description }}</td>
+                <td>{{ $item->discount_percent }}%</td>
+                <td>{{ $item->scope === 'Item' ? 'Product' : $item->scope }}{{ $item->scope_category ? ' · ' . $item->scope_category : '' }}{{ $item->scope_item_id ? ' #' . $item->scope_item_id : '' }}</td>
+                <td>{{ $item->current_uses }}{{ $item->max_uses ? ' / ' . $item->max_uses : ' / ∞' }}</td>
+                <td style="color:#888;font-size:12px;">{{ $item->expiration_date?->format('Y-m-d') ?? '—' }}</td>
+                <td>{!! $item->is_active
                     ? '<span class="badge" style="background:#1e3a20;color:#6be895;">Active</span>'
                     : '<span class="badge" style="background:#2a1a1a;color:#ff6b7a;">Inactive</span>' !!}</td>
                 <td class="no-row-click">

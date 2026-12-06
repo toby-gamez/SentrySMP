@@ -8,7 +8,7 @@
 <div class="info">
     <p>These rules apply to all members of the SentrySMP Discord server. Breaking them may result in a mute, kick, or ban.</p>
 
-    <ol style="color:#ccc;line-height:1.9;padding-left:20px;">
+    <ol style="line-height:1.9;padding-left:20px;">
         <li>Be respectful to all members and staff.</li>
         <li>No spamming, excessive caps, or flooding channels.</li>
         <li>No NSFW content of any kind.</li>

@@ -21,5 +21,6 @@ return [
         'bot_token'  => env('DISCORD_BOT_TOKEN', ''),
         'channel_id' => env('DISCORD_CHANNEL_ID', ''),
         'guild_id'   => env('DISCORD_GUILD_ID', '1159130895190605854'),
+        'purchase_webhook_url' => env('DISCORD_PURCHASE_WEBHOOK_URL', ''),
     ],
 ];

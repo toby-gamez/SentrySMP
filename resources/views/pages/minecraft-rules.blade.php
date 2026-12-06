@@ -9,7 +9,7 @@
     <p>Breaking these rules may result in a temporary or permanent ban. Ignorance of the rules is not an excuse.</p>
 
     <h2>General</h2>
-    <ol style="color:#ccc;line-height:1.9;padding-left:20px;">
+    <ol style="line-height:1.9;padding-left:20px;">
         <li>Respect all players and staff.</li>
         <li>No racism, sexism, homophobia, or hate speech.</li>
         <li>No harassment or targeted bullying.</li>
@@ -18,7 +18,7 @@
     </ol>
 
     <h2>Gameplay</h2>
-    <ol style="color:#ccc;line-height:1.9;padding-left:20px;">
+    <ol style="line-height:1.9;padding-left:20px;">
         <li>No hacking, cheating, or using exploits.</li>
         <li>No x-ray, fly hacks, killaura, or other prohibited mods.</li>
         <li>No griefing or destroying other players' builds without consent.</li>
@@ -29,7 +29,7 @@
     </ol>
 
     <h2>Builds</h2>
-    <ol style="color:#ccc;line-height:1.9;padding-left:20px;">
+    <ol style="line-height:1.9;padding-left:20px;">
         <li>No obscene or inappropriate structures.</li>
         <li>Do not build within 100 blocks of another player's build without permission.</li>
     </ol>

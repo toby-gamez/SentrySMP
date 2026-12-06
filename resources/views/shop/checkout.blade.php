@@ -38,16 +38,16 @@
             <!-- Left: cart summary -->
             <div class="checkout-cart-section">
                 <div class="info">
-                    <h3 style="margin:0 0 16px;color:white;">Order Summary</h3>
+                    <h3 class="co-heading" style="margin:0 0 16px;">Order Summary</h3>
                     <div id="checkout-cart-list"><p style="color:#666;">Loading cart...</p></div>
-                    <hr style="border-color:#333;margin:16px 0;">
+                    <hr class="co-hr" style="margin:16px 0;">
 
                     <!-- Voucher -->
                     <div style="margin-bottom:16px;">
                         <label style="font-size:12px;font-weight:600;color:#aaa;text-transform:uppercase;letter-spacing:0.05em;">Voucher Code</label>
                         <div style="display:flex;gap:8px;margin-top:6px;">
                             <input type="text" id="voucher-code" placeholder="Enter code..." style="flex:1;margin:0;">
-                            <button onclick="applyVoucher()" style="background:#333;padding:0 14px;border-radius:10px;font-weight:600;white-space:nowrap;">Apply</button>
+                            <button onclick="applyVoucher()" class="co-apply" style="padding:0 14px;border-radius:10px;font-weight:600;white-space:nowrap;">Apply</button>
                         </div>
                         <p id="voucher-msg" style="font-size:12px;margin:6px 0 0;"></p>
                     </div>
@@ -60,7 +60,7 @@
                         <span>Discount</span>
                         <span id="discount-display">-€0.00</span>
                     </div>
-                    <div class="total-row" style="font-size:20px;font-weight:700;color:white;border-top:1px solid #333;padding-top:12px;margin-top:8px;">
+                    <div class="total-row co-grand" style="font-size:20px;font-weight:700;padding-top:12px;margin-top:8px;">
                         <span>Total</span>
                         <span id="grand-total-display">€0.00</span>
                     </div>
@@ -70,13 +70,13 @@
             <!-- Right: payment -->
             <div class="checkout-payment-section">
                 <div class="info">
-                    <h3 style="margin:0 0 16px;color:white;">Your Details</h3>
+                    <h3 class="co-heading" style="margin:0 0 16px;">Your Details</h3>
 
                     {{-- Shown when logged in --}}
-                    <div id="user-logged-in" style="display:none;align-items:center;gap:12px;background:#1a1a1a;border-radius:10px;padding:12px 14px;margin-bottom:16px;">
+                    <div id="user-logged-in" class="co-user" style="display:none;align-items:center;gap:12px;border-radius:10px;padding:12px 14px;margin-bottom:16px;">
                         <img id="user-avatar" src="" alt="Avatar" style="width:40px;height:40px;border-radius:6px;image-rendering:pixelated;">
                         <div>
-                            <div id="user-display-name" style="color:white;font-weight:700;font-size:15px;"></div>
+                            <div id="user-display-name" class="co-strong" style="font-weight:700;font-size:15px;"></div>
                             <a href="/login" style="font-size:11px;color:#666;">Not you? Switch account</a>
                         </div>
                     </div>
@@ -98,7 +98,7 @@
                     {{-- Hidden carrier so getUsername() always works --}}
                     <input type="hidden" id="minecraft-username-hidden">
 
-                    <h3 style="margin:0 0 16px;color:white;">Payment Method</h3>
+                    <h3 class="co-heading" style="margin:0 0 16px;">Payment Method</h3>
 
                     @if(!$settings->disable_paypal)
                         <div style="position:relative;margin-bottom:16px;">
@@ -110,6 +110,12 @@
                     @if(!$settings->disable_stripe)
                         <button onclick="stripeCheckout()" class="btn-checkout-pay stripe-btn" id="stripe-btn" disabled>
                             <i class="bi bi-stripe"></i> Pay with Stripe
+                        </button>
+                    @endif
+
+                    @if(config('app.debug'))
+                        <button onclick="debugCheckout()" class="btn-checkout-pay debug-btn" id="debug-btn" disabled>
+                            <i class="bi bi-bug"></i> Debug: complete without paying
                         </button>
                     @endif
 
@@ -143,6 +149,27 @@
 .edition-btn { flex:1; padding: 8px 12px; border-radius: 8px; border: 1px solid #444; background: #1a1a1a; color: #aaa; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
 .edition-btn:hover { border-color: #666; color: #ccc; }
 .edition-active { background: #dc3545; border-color: #dc3545; color: white; }
+.debug-btn { background: #f59e0b; color: #1a1a1a; }
+.debug-btn:hover:not(:disabled) { background: #d98a06; }
+.debug-btn:disabled { background: #3a3a3a; color: #aaa; cursor: not-allowed; opacity: .6; }
+.co-heading, .co-strong, .co-grand { color: white; }
+.co-user { background: #1a1a1a; }
+.co-user a { color: #666; }
+.co-hr { border-color: #333; }
+.co-grand { border-top: 1px solid #333; padding-top: 12px; margin-top: 8px; }
+.co-apply { background: #333; color: white; }
+body.light .co-heading, body.light .co-strong, body.light .co-grand { color: #111; }
+body.light .co-user { background: #cfcfcf; }
+body.light .co-user a { color: #555; }
+body.light .co-hr { border-color: #bbb; }
+body.light .co-grand { border-top-color: #bbb; }
+body.light .edition-btn:not(.edition-active) { background: #dcdcdc; border-color: #bbb; color: #444; }
+body.light .total-row { color: #333; }
+body.light .checkout-item { border-bottom-color: #cfcfcf; }
+body.light .checkout-item span[style*="#888"] { color: #666 !important; }
+body.light .checkout-success, body.light .checkout-error { background: #e2e2e2; }
+body.light .checkout-success h2, body.light .checkout-error h2 { color: #111 !important; }
+body.light .checkout-success p, body.light .checkout-error p { color: #444 !important; }
 </style>
 
 @push('head')
@@ -185,6 +212,8 @@ function onUsernameChange() {
     const hasUsername = getUsername().length > 0;
     const stripeBtn = document.getElementById('stripe-btn');
     const paypalBlocker = document.getElementById('paypal-blocker');
+    const debugBtn = document.getElementById('debug-btn');
+    if (debugBtn) debugBtn.disabled = !hasUsername;
     if (stripeBtn) stripeBtn.disabled = !hasUsername;
     if (paypalBlocker) paypalBlocker.style.display = hasUsername ? 'none' : 'block';
 }
@@ -205,10 +234,10 @@ function renderCheckoutCart() {
         const ep = item.sale > 0 ? Math.round(item.price * (1 - item.sale / 100) * 100) / 100 : item.price;
         html += `<div class="checkout-item">
             <div>
-                <span style="color:white;font-weight:600;">${escapeHtml(item.name)}</span><br>
+                <span class="co-strong" style="font-weight:600;">${escapeHtml(item.name)}</span><br>
                 <span style="font-size:12px;color:#888;">${escapeHtml(item.category || '')} × ${item.quantity}</span>
             </div>
-            <span style="color:white;font-weight:600;">€${(ep * item.quantity).toFixed(2)}</span>
+            <span class="co-strong" style="font-weight:600;">€${(ep * item.quantity).toFixed(2)}</span>
         </div>`;
     });
 
@@ -342,6 +371,29 @@ async function stripeCheckout() {
         document.getElementById('stripe-btn').textContent = 'Pay with Stripe';
     }
 }
+
+@if(config('app.debug'))
+async function debugCheckout() {
+    const username = getUsername();
+    if (!username) { alert('Please enter your Minecraft username.'); return; }
+    if (getCart().length === 0) { alert('Your cart is empty.'); return; }
+    const btn = document.getElementById('debug-btn');
+    btn.disabled = true;
+    try {
+        const resp = await fetch('{{ route("payment.debug.complete") }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
+            body: JSON.stringify({ username, items_json: getItemsJson(), voucher_code: document.getElementById('voucher-code').value.trim() })
+        });
+        const data = await resp.json();
+        if (data.error) { alert('Error: ' + data.error); btn.disabled = false; return; }
+        window.location.href = data.url;
+    } catch (e) {
+        alert('Debug completion failed.');
+        btn.disabled = false;
+    }
+}
+@endif
 
 document.addEventListener('DOMContentLoaded', () => {
     const stored  = localStorage.getItem('mc_username') || '';
