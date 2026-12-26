@@ -81,6 +81,9 @@
             <a href="{{ route('admin.transactions.index') }}" class="admin-nav-item {{ request()->routeIs('admin.transactions.*') ? 'active' : '' }}">
                 <i class="bi bi-credit-card-fill"></i> Transactions
             </a>
+            <a href="{{ route('admin.donation-goals.index') }}" class="admin-nav-item {{ request()->routeIs('admin.donation-goals.*') ? 'active' : '' }}">
+                <i class="bi bi-bullseye"></i> Donation Goals
+            </a>
             <a href="{{ route('admin.settings.payment') }}" class="admin-nav-item {{ request()->routeIs('admin.settings.payment*') ? 'active' : '' }}">
                 <i class="bi bi-gear-fill"></i> Payment Settings
             </a>

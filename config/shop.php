@@ -8,4 +8,7 @@ return [
     */
     'season' => env('SHOP_SEASON'),
 
+    /* Timezone of the times entered and shown in the admin panel. */
+    'timezone' => env('SHOP_TIMEZONE', 'Europe/Prague'),
+
 ];

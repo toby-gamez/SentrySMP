@@ -3,8 +3,10 @@
 namespace App\Providers;
 
 use App\Models\Category;
+use App\Models\DonationGoal;
 use App\Models\PaymentTransaction;
 use App\Models\SiteSetting;
+use App\Services\DonationGoalService;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -24,6 +26,18 @@ class AppServiceProvider extends ServiceProvider
             };
             $season = in_array($season, ['halloween', 'christmas'], true) ? $season : '';
             $view->with('season', $season);
+        });
+
+        View::composer('layouts.app', function ($view) {
+            try {
+                $goals = app(DonationGoalService::class);
+                $goals->check();
+                $running = DonationGoal::running()->first();
+                $donationGoal = $running ? $goals->toArray($running) : null;
+            } catch (\Throwable) {
+                $donationGoal = null;
+            }
+            $view->with('donationGoal', $donationGoal);
         });
 
         // Share top donors with the nav partial on every page load

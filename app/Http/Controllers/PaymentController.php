@@ -6,6 +6,7 @@ use App\Models\PaymentTransaction;
 use App\Models\Product;
 use App\Services\CommandQueueService;
 use App\Services\DiscordService;
+use App\Services\DonationGoalService;
 use App\Services\PayPalService;
 use App\Services\StripeService;
 use App\Services\VoucherService;
@@ -24,6 +25,7 @@ class PaymentController extends Controller
         private readonly CommandQueueService $commandQueue,
         private readonly VoucherService      $voucher,
         private readonly DiscordService      $discord,
+        private readonly DonationGoalService $donationGoals,
     ) {}
 
     // ─── PayPal ─────────────────────────────────────────────────────────────
@@ -157,6 +159,8 @@ class PaymentController extends Controller
                 // Only announce transactions that were not already paid (new purchases only)
                 $notifyTx = $wasPaid ? null : $tx;
             });
+
+            $this->donationGoals->check();
 
             if ($notifyTx) {
                 $this->discord->sendPurchaseNotification($notifyTx);
@@ -334,6 +338,8 @@ class PaymentController extends Controller
                 $notifyTx = $wasPaid ? null : $tx;
             });
 
+            $this->donationGoals->check();
+
             if ($notifyTx) {
                 $this->discord->sendPurchaseNotification($notifyTx);
             }
@@ -400,6 +406,8 @@ class PaymentController extends Controller
                     $this->voucher->recordUsage($voucherCode, $request->username);
                 }
             });
+
+            $this->donationGoals->check();
 
             return response()->json(['url' => url('/checkout?status=success&orderId=' . $txId)]);
         } catch (\Throwable $e) {

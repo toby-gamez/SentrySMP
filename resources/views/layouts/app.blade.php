@@ -181,6 +181,9 @@
                         <div><strong id="login-name">Guest</strong></div>
                     </div>
                 </div>
+                @if($donationGoal)
+                    @include('layouts.partials.donation-goal')
+                @endif
                 <!-- Shown when logged in -->
                 <div id="login-buttons-in" style="display:none;gap:4px;margin-left:12px;">
                     <button class="secondary login-bar-icon" title="Log out" onclick="doLogout()">

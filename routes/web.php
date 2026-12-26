@@ -76,6 +76,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Vouchers
         Route::resource('vouchers', Admin\VoucherController::class)->names('vouchers')->except(['show']);
 
+        // Donation goals
+        Route::resource('donation-goals', Admin\DonationGoalController::class)->names('donation-goals')->except(['show']);
+
         // Transactions
         Route::get('transactions', [Admin\TransactionController::class, 'index'])->name('transactions.index');
         Route::get('transactions/{transaction}', [Admin\TransactionController::class, 'show'])->name('transactions.show');

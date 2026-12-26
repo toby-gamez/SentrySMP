@@ -5833,3 +5833,133 @@ body.christmas .announcement:nth-child(even)::after { content: '🎄'; left: aut
     body.christmas footer::after { font-size: 26px; }
     body.christmas .announcement::after { font-size: 24px; }
 }
+
+/* Donation goal: fills the free middle of #login-box without changing its height */
+.goal-bar {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.goal-text {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.goal-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+}
+
+.goal-help {
+    position: relative;
+    flex-shrink: 0;
+    align-self: center;
+    width: 16px;
+    height: 16px;
+    min-width: 0;
+    margin: 0 auto 0 -6px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #555;
+    color: white;
+    font: bold 11px/16px sans-serif;
+    cursor: pointer;
+}
+
+/* Bigger tap target than the visible dot */
+.goal-help::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+}
+
+.goal-info {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 200;
+    padding: 10px 12px;
+    border: 1px solid #555;
+    border-radius: 8px;
+    background: #242424;
+    color: white;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+    white-space: normal;
+}
+
+.goal-track {
+    height: 10px;
+    overflow: hidden;
+    border-radius: 5px;
+    background: #3a3a3a;
+}
+
+.goal-fill {
+    height: 100%;
+    background: #dc3545;
+}
+
+body.light .goal-track {
+    background: #d5d5d5;
+}
+
+/* Phones have no free middle: a slim strip in the bottom padding, amount inside the track */
+@media (max-width: 600px) {
+    #login-box {
+        position: relative;
+        z-index: auto;
+    }
+    /* Lift the row to make room for the strip; the paddings still add up to 80px */
+    #login-box:has(.goal-bar) {
+        padding-top: 34px;
+        padding-bottom: 46px;
+    }
+    .goal-bar {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        bottom: 4px;
+        height: 13px;
+        font-size: 10px;
+    }
+    .goal-text {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        align-items: center;
+        color: white;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    }
+    .goal-track {
+        height: 100%;
+    }
+    .goal-title,
+    .goal-time {
+        display: none;
+    }
+    .goal-help {
+        position: absolute;
+        right: 1px;
+        width: 11px;
+        height: 11px;
+        margin: 0;
+        font-size: 9px;
+        line-height: 11px;
+    }
+}
