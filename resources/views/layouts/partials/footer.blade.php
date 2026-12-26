@@ -28,7 +28,7 @@
                 <li><a href="{{ route('terms') }}">Terms of Use</a></li>
             </ul>
         </div>
-    </div>
+    </div>ě
     <div class="footer-bottom">
         <p class="footer-p">© {{ date('Y') }} Sentry SMP. All rights reserved.</p>
         <p class="mojang-notice">We are not affiliated with or endorsed by Mojang, AB.</p>
