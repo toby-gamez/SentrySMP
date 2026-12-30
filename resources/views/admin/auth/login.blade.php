@@ -22,8 +22,8 @@
         <h2 class="admin-login-title">Admin Login</h2>
         <p style="text-align:center;font-size:12px;color:#555;margin:-4px 0 12px;">
             Enter your admin credentials to access the control panel.<br>
-            If you need access, ask a server administrator to create an account<br>
-            or reset your password via the database.
+            If you have lost the password, ask a server administrator<br>
+            to reset it.
         </p>
 
         @if($errors->has('credentials'))

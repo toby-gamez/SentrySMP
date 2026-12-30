@@ -108,6 +108,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('settings/season', [Admin\SeasonController::class, 'index'])->name('settings.season');
         Route::post('settings/season', [Admin\SeasonController::class, 'update'])->name('settings.season.update');
 
+        Route::get('settings/password', [Admin\PasswordController::class, 'index'])->name('settings.password');
+        Route::post('settings/password', [Admin\PasswordController::class, 'update'])->middleware('throttle:10,1')->name('settings.password.update');
+        Route::post('settings/password/reset', [Admin\PasswordController::class, 'reset'])->middleware('throttle:10,1')->name('settings.password.reset');
+
         // Images
         Route::get('images', [Admin\ImageController::class, 'index'])->name('images.index');
         Route::post('images/upload', [Admin\ImageController::class, 'upload'])->name('images.upload');

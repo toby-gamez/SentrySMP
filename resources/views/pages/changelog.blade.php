@@ -24,6 +24,12 @@
         <a target="_blank" href="https://github.com/toby-gamez/sentrysmp">Github</a>
     </p>
 
+    <h2>4.2.1</h2>
+
+    <ul>
+        <li>resetable admin password</li>
+    </ul>
+
     <h2>4.2</h2>
 
     <ul>

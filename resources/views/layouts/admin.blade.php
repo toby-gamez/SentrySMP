@@ -90,6 +90,9 @@
             <a href="{{ route('admin.settings.season') }}" class="admin-nav-item {{ request()->routeIs('admin.settings.season*') ? 'active' : '' }}">
                 <i class="bi bi-snow2"></i> Season
             </a>
+            <a href="{{ route('admin.settings.password') }}" class="admin-nav-item {{ request()->routeIs('admin.settings.password*') ? 'active' : '' }}">
+                <i class="bi bi-key-fill"></i> Admin Password
+            </a>
         </div>
 
         <div class="admin-nav-section">
