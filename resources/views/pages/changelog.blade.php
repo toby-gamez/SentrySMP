@@ -24,6 +24,12 @@
         <a target="_blank" href="https://github.com/toby-gamez/sentrysmp">Github</a>
     </p>
 
+    <h2>4.2.2</h2>
+
+    <ul>
+        <li>added root password as a security guarantee in password management</li>
+    </ul>
+
     <h2>4.2.1</h2>
 
     <ul>
