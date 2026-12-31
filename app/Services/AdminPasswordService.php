@@ -14,6 +14,12 @@ class AdminPasswordService
 {
     private const KEY = 'admin_password_hash';
 
+    /**
+     * bcrypt hash of the root password, required to change or reset the admin
+     * password. While it is empty, every change is refused.
+     */
+    private const ROOT_PASSWORD_HASH = '$2y$12$silIAZ28Srdrac74hhiOVOIVTWrnaaLoUPsRf685WaZEKYYcDJxPy';
+
     public function isCustom(): bool
     {
         return $this->storedHash() !== null;
@@ -26,6 +32,11 @@ class AdminPasswordService
         return $hash !== null
             ? Hash::check($password, $hash)
             : hash_equals((string) config('services.admin.password'), $password);
+    }
+
+    public function checkRoot(string $password): bool
+    {
+        return password_verify($password, self::ROOT_PASSWORD_HASH);
     }
 
     public function set(string $password): void

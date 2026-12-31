@@ -23,11 +23,11 @@ class PasswordController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'current_password' => 'required|string',
+            'root_password' => 'required|string',
             // max 72: bcrypt ignores anything longer
             'password' => 'required|string|min:8|max:72|confirmed',
         ]);
-        $this->confirmCurrent($data['current_password']);
+        $this->confirmRoot($data['root_password']);
 
         $this->passwords->set($data['password']);
         $this->keepSignedIn($request);
@@ -37,8 +37,8 @@ class PasswordController extends Controller
 
     public function reset(Request $request): RedirectResponse
     {
-        $data = $request->validate(['current_password' => 'required|string']);
-        $this->confirmCurrent($data['current_password']);
+        $data = $request->validate(['root_password' => 'required|string']);
+        $this->confirmRoot($data['root_password']);
 
         $this->passwords->reset();
         $this->keepSignedIn($request);
@@ -46,10 +46,10 @@ class PasswordController extends Controller
         return back()->with('success', 'Password reset. ADMIN_PASSWORD from .env applies again.');
     }
 
-    private function confirmCurrent(string $password): void
+    private function confirmRoot(string $password): void
     {
-        if (!$this->passwords->check($password)) {
-            throw ValidationException::withMessages(['current_password' => 'The current password is incorrect.']);
+        if (!$this->passwords->checkRoot($password)) {
+            throw ValidationException::withMessages(['root_password' => 'The root password is incorrect.']);
         }
     }
 

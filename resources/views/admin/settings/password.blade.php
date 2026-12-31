@@ -9,14 +9,14 @@
 <div class="admin-form-card" style="max-width:500px;">
     <p style="color:#888;font-size:12px;margin:0 0 16px;">
         {{ $isCustom ? 'A password set in this panel is in use.' : 'The password from ADMIN_PASSWORD in .env is in use.' }}
-        Changing it signs out all other admin sessions.
+        Changing it signs out all other admin sessions and requires the root password.
     </p>
 
     <form method="POST" action="{{ route('admin.settings.password.update') }}">
         @csrf
         <div class="form-group">
-            <label>Current password</label>
-            <input type="password" name="current_password" class="form-control" required autocomplete="current-password">
+            <label>Root password</label>
+            <input type="password" name="root_password" class="form-control" required autocomplete="off">
         </div>
         <div class="form-group">
             <label>New password</label>
@@ -37,8 +37,8 @@
     <form method="POST" action="{{ route('admin.settings.password.reset') }}" onsubmit="return confirm('Reset to the password from .env?');">
         @csrf
         <div class="form-group">
-            <label>Current password</label>
-            <input type="password" name="current_password" class="form-control" required autocomplete="current-password">
+            <label>Root password</label>
+            <input type="password" name="root_password" class="form-control" required autocomplete="off">
             <p style="color:#888;font-size:12px;margin:8px 0 0;">Removes the password set here, so ADMIN_PASSWORD from .env applies again.</p>
         </div>
         <button type="submit" class="btn-admin btn-admin-danger"><i class="bi bi-arrow-counterclockwise"></i> Reset password</button>
